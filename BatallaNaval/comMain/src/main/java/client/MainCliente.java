@@ -1,24 +1,18 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package client;
 
 import application.ControlJuegoCliente;
 import dtos.JugadorDTO;
-import dtos.NaveDTO;
-import enums.Orientacion;
-import enums.TipoNave;
 import eventbus.EventBus;
-import java.util.List;
 import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
 import red.GestorRedSocket;
 import red.ISocket;
-import ui.AlertasView;
-import ui.PantallaDisparar;
+import ui.PantallaColocarNaves;
 
 /**
+ * Punto de entrada del PC Jugador 2 (cliente de socket). No contiene el
+ * dominio: cada acción se envía al servidor como evento de solicitud, y la
+ * pantalla se actualiza con la respuesta.
  *
  * @author Jesus Cisneros, Paulina Guevara, Sebastian Villegas, Benjamin Barcelo
  */
@@ -29,48 +23,35 @@ public class MainCliente {
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> {
             String ipServidor = JOptionPane.showInputDialog(null, "Ingresa la IP del PC Jugador 1 (Servidor):", "127.0.0.1");
-            if (ipServidor == null || ipServidor.isBlank()) System.exit(0);
+            if (ipServidor == null || ipServidor.isBlank()) {
+                System.exit(0);
+            }
 
             EventBus eventBus = new EventBus();
             ISocket gestorRed = new GestorRedSocket(eventBus, eventBus);
 
-            JugadorDTO j2 = new JugadorDTO("J2", "Jugador 2", "Rojo", 0);
-            List<NaveDTO> flotaJ2 = crearFlotaJugador2();
-
-            ControlJuegoCliente controlJuego = new ControlJuegoCliente(j2, flotaJ2, eventBus, eventBus);
-
-            // Nota: PantallaDisparar se crea DESPUÉS de ControlJuegoCliente para que los DTOs se actualicen primero
-            PantallaDisparar pantalla = new PantallaDisparar(controlJuego, eventBus, false);
-            new AlertasView(pantalla, controlJuego.getJugadorLocalDTO(), eventBus);
-            pantalla.setVisible(true);
+            JugadorDTO j2 = new JugadorDTO("J2", "Jugador 2", "#C82828", 0);
+            gestorRed.setIdJugadorLocal(j2.id());
+            ControlJuegoCliente controlJuego = new ControlJuegoCliente(j2, eventBus, eventBus);
 
             final String hostFinal = ipServidor.trim();
             new Thread(() -> {
                 try {
+                    // Primero conectar: sin conexión no hay quién valide la colocación
                     gestorRed.conectarCliente(hostFinal, PUERTO_TCP);
-                    controlJuego.enviarFlotaInicialAlServidor();
+                    SwingUtilities.invokeLater(() -> {
+                        // CU Colocar Naves; al iniciar la partida esta pantalla abre PantallaDisparar
+                        new PantallaColocarNaves(controlJuego, eventBus, false).setVisible(true);
+                        controlJuego.unirseAPartida();
+                    });
                 } catch (Exception ex) {
-                    SwingUtilities.invokeLater(() -> JOptionPane.showMessageDialog(
-                            pantalla, "No se pudo conectar al servidor: " + ex.getMessage(), "Error Red", JOptionPane.ERROR_MESSAGE
-                    ));
+                    SwingUtilities.invokeLater(() -> {
+                        JOptionPane.showMessageDialog(null,
+                                "No se pudo conectar al servidor: " + ex.getMessage(), "Error Red", JOptionPane.ERROR_MESSAGE);
+                        System.exit(1);
+                    });
                 }
             }, "Hilo-Cliente-TCP").start();
         });
-    }
-
-    private static List<NaveDTO> crearFlotaJugador2() {
-        return List.of(
-                new NaveDTO(TipoNave.PORTAAVION, Orientacion.HORIZONTAL, 0, 0),
-                new NaveDTO(TipoNave.PORTAAVION, Orientacion.HORIZONTAL, 0, 5),
-                new NaveDTO(TipoNave.CRUCERO, Orientacion.VERTICAL, 2, 0),
-                new NaveDTO(TipoNave.CRUCERO, Orientacion.VERTICAL, 2, 9),
-                new NaveDTO(TipoNave.SUBMARINO, Orientacion.HORIZONTAL, 2, 2),
-                new NaveDTO(TipoNave.SUBMARINO, Orientacion.HORIZONTAL, 2, 5),
-                new NaveDTO(TipoNave.SUBMARINO, Orientacion.VERTICAL, 6, 2),
-                new NaveDTO(TipoNave.SUBMARINO, Orientacion.VERTICAL, 6, 7),
-                new NaveDTO(TipoNave.BARCO, Orientacion.HORIZONTAL, 9, 0),
-                new NaveDTO(TipoNave.BARCO, Orientacion.HORIZONTAL, 9, 5),
-                new NaveDTO(TipoNave.BARCO, Orientacion.HORIZONTAL, 9, 9)
-        );
     }
 }

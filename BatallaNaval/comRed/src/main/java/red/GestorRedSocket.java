@@ -1,17 +1,17 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package red;
 
 import eventbus.IEventPublisher;
 import eventbus.IEventSubscriber;
+import events.ColocacionActualizadaEvent;
 import events.DisparoProcesadoEvent;
 import events.DomainEvent;
 import events.PartidaFinalizadaEvent;
 import events.PartidaSincronizadaEvent;
 import events.SolicitudAbandonarEvent;
+import events.SolicitudColocarNaveEvent;
+import events.SolicitudConfirmarTableroEvent;
 import events.SolicitudDisparoEvent;
+import events.SolicitudRetirarNaveEvent;
 import events.TiempoTickEvent;
 import events.TurnoCambiadoEvent;
 import java.io.IOException;
@@ -21,34 +21,98 @@ import java.net.ServerSocket;
 import java.net.Socket;
 
 /**
+ * Comunicación por socket TCP entre las dos PCs. Envía al otro jugador los
+ * eventos locales que le interesan y publica en el bus local los eventos que
+ * llegan de él, marcados como remotos.
  *
  * @author Jesus Cisneros, Paulina Guevara, Sebastian Villegas, Benjamin Barcelo
  */
 public class GestorRedSocket implements ISocket {
 
+    /**
+     * Bus donde se publican los eventos recibidos por red.
+     */
     private final IEventPublisher publisher;
+    /**
+     * Socket servidor; solo se usa en el PC Jugador 1.
+     */
     private ServerSocket serverSocket;
+    /**
+     * Conexión activa con la otra PC.
+     */
     private Socket socket;
+    /**
+     * Flujo para enviar eventos.
+     */
     private ObjectOutputStream out;
+    /**
+     * Flujo para recibir eventos.
+     */
     private ObjectInputStream in;
+    /**
+     * Indica si la conexión está abierta.
+     */
     private volatile boolean activo = false;
+    /**
+     * Id del jugador de esta PC; sirve para no enviar su información privada.
+     */
+    private volatile String idJugadorLocal;
 
+    /**
+     * Crea el gestor y lo suscribe a los eventos que deben enviarse por red.
+     *
+     * @param publisher bus donde se publican los eventos recibidos
+     * @param subscriber bus del que se escuchan los eventos a enviar
+     */
     public GestorRedSocket(IEventPublisher publisher, IEventSubscriber subscriber) {
         this.publisher = publisher;
         suscribirEventosLocales(subscriber);
     }
 
+    /**
+     * Registra los eventos que se reenvían a la otra PC.
+     *
+     * @param subscriber bus local
+     */
     private void suscribirEventosLocales(IEventSubscriber subscriber) {
         // Eventos generados por el Cliente hacia el Servidor
         subscriber.suscribir(PartidaSincronizadaEvent.class, this::reenviarSiEsLocal);
         subscriber.suscribir(SolicitudDisparoEvent.class, this::reenviarSiEsLocal);
         subscriber.suscribir(SolicitudAbandonarEvent.class, this::reenviarSiEsLocal);
+        subscriber.suscribir(SolicitudColocarNaveEvent.class, this::reenviarSiEsLocal);
+        subscriber.suscribir(SolicitudRetirarNaveEvent.class, this::reenviarSiEsLocal);
+        subscriber.suscribir(SolicitudConfirmarTableroEvent.class, this::reenviarSiEsLocal);
 
         // Eventos autoritativos generados por el Servidor hacia el Cliente
         subscriber.suscribir(DisparoProcesadoEvent.class, this::reenviarSiEsLocal);
         subscriber.suscribir(TurnoCambiadoEvent.class, this::reenviarSiEsLocal);
         subscriber.suscribir(TiempoTickEvent.class, this::reenviarSiEsLocal);
         subscriber.suscribir(PartidaFinalizadaEvent.class, this::reenviarSiEsLocal);
+        subscriber.suscribir(ColocacionActualizadaEvent.class, this::reenviarColocacion);
+    }
+
+    /**
+     * Envía un evento de colocación sin revelar la flota del jugador local. Los
+     * públicos (TABLERO_CONFIRMADO, PARTIDA_INICIADA) se envían sin flota; los
+     * privados solo se envían si pertenecen al otro jugador.
+     *
+     * @param evento evento de colocación publicado localmente
+     */
+    private void reenviarColocacion(ColocacionActualizadaEvent evento) {
+        if (evento.esRemoto()) {
+            return;
+        }
+        boolean esDelJugadorLocal = idJugadorLocal != null && idJugadorLocal.equals(evento.idJugador());
+        if (evento.esPublico()) {
+            enviarEvento(evento.sinFlota());
+        } else if (!esDelJugadorLocal) {
+            enviarEvento(evento);
+        }
+    }
+
+    @Override
+    public void setIdJugadorLocal(String idJugadorLocal) {
+        this.idJugadorLocal = idJugadorLocal;
     }
 
     private void reenviarSiEsLocal(DomainEvent evento) {
@@ -57,6 +121,13 @@ public class GestorRedSocket implements ISocket {
         }
     }
 
+    /**
+     * Abre el puerto y espera la conexión del Jugador 2. Bloquea hasta que se
+     * conecta.
+     *
+     * @param puerto puerto TCP
+     * @throws IOException si no se puede abrir el puerto o falla la conexión
+     */
     @Override
     public void iniciarServidor(int puerto) throws IOException {
         serverSocket = new ServerSocket(puerto);
@@ -85,6 +156,10 @@ public class GestorRedSocket implements ISocket {
         hiloEscucha.start();
     }
 
+    /**
+     * Lee los eventos que llegan de la otra PC y los publica en el bus local
+     * como remotos. Corre en su propio hilo mientras la conexión esté activa.
+     */
     private void escucharMensajes() {
         try {
             while (activo && socket != null && !socket.isClosed()) {
@@ -102,7 +177,9 @@ public class GestorRedSocket implements ISocket {
 
     @Override
     public synchronized void enviarEvento(DomainEvent evento) {
-        if (out == null || !activo) return;
+        if (out == null || !activo) {
+            return;
+        }
         try {
             out.writeObject(evento);
             out.flush();
@@ -116,8 +193,13 @@ public class GestorRedSocket implements ISocket {
     public void cerrar() {
         activo = false;
         try {
-            if (socket != null) socket.close();
-            if (serverSocket != null) serverSocket.close();
-        } catch (IOException ignored) {}
+            if (socket != null) {
+                socket.close();
+            }
+            if (serverSocket != null) {
+                serverSocket.close();
+            }
+        } catch (IOException ignored) {
+        }
     }
 }

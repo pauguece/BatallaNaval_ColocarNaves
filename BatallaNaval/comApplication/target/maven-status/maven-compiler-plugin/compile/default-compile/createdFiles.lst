@@ -1,6 +1,9 @@
 application\IControlJuego.class
+application\usecases\RetirarNaveUseCase.class
 application\ControlJuegoServidor.class
+application\usecases\ConfirmarTableroUseCase.class
 application\mapper\DomainMapper.class
+application\usecases\ColocarNaveUseCase.class
 application\usecases\IniciarPartidaUseCase.class
 application\usecases\RealizarDisparoUseCase.class
 application\ControlJuegoCliente.class

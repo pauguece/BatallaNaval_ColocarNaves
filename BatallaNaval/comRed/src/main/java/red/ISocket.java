@@ -16,4 +16,6 @@ public interface ISocket {
     void conectarCliente(String host, int puerto) throws IOException;
     void enviarEvento(DomainEvent evento);
     void cerrar();
+    
+    void setIdJugadorLocal(String idJugadorLocal);
 }

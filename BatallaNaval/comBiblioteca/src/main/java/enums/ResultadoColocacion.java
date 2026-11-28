@@ -5,8 +5,8 @@
 package enums;
 
 /**
- * Resultado de la última operación del CU Colocar Naves.
- * Lo fija Partida (setResultado) y viaja dentro de ColocacionActualizadaEvent.
+ * Resultado de una operación del CU Colocar Naves. Lo asigna {@code Partida} y
+ * viaja dentro de {@code ColocacionActualizadaEvent}.
  *
  * @author Jesus Cisneros, Paulina Guevara, Sebastian Villegas, Benjamin Barcelo
  */

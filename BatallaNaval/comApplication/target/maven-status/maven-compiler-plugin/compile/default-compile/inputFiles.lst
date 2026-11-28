@@ -1,7 +1,10 @@
-C:\Users\RAYMUNDO\Documents\GitHub\Evaluacion_1_Equipo3\BatallaNaval\comApplication\src\main\java\application\ControlJuegoCliente.java
-C:\Users\RAYMUNDO\Documents\GitHub\Evaluacion_1_Equipo3\BatallaNaval\comApplication\src\main\java\application\ControlJuegoServidor.java
-C:\Users\RAYMUNDO\Documents\GitHub\Evaluacion_1_Equipo3\BatallaNaval\comApplication\src\main\java\application\IControlJuego.java
-C:\Users\RAYMUNDO\Documents\GitHub\Evaluacion_1_Equipo3\BatallaNaval\comApplication\src\main\java\application\mapper\DomainMapper.java
-C:\Users\RAYMUNDO\Documents\GitHub\Evaluacion_1_Equipo3\BatallaNaval\comApplication\src\main\java\application\usecases\IniciarPartidaUseCase.java
-C:\Users\RAYMUNDO\Documents\GitHub\Evaluacion_1_Equipo3\BatallaNaval\comApplication\src\main\java\application\usecases\RealizarDisparoUseCase.java
-C:\Users\RAYMUNDO\Documents\GitHub\Evaluacion_1_Equipo3\BatallaNaval\comApplication\src\main\java\application\usecases\RendirseUseCase.java
+C:\Users\RAYMUNDO\Documents\GitHub\BatallaNaval_ColocarNaves\BatallaNaval\comApplication\src\main\java\application\ControlJuegoCliente.java
+C:\Users\RAYMUNDO\Documents\GitHub\BatallaNaval_ColocarNaves\BatallaNaval\comApplication\src\main\java\application\ControlJuegoServidor.java
+C:\Users\RAYMUNDO\Documents\GitHub\BatallaNaval_ColocarNaves\BatallaNaval\comApplication\src\main\java\application\IControlJuego.java
+C:\Users\RAYMUNDO\Documents\GitHub\BatallaNaval_ColocarNaves\BatallaNaval\comApplication\src\main\java\application\mapper\DomainMapper.java
+C:\Users\RAYMUNDO\Documents\GitHub\BatallaNaval_ColocarNaves\BatallaNaval\comApplication\src\main\java\application\usecases\ColocarNaveUseCase.java
+C:\Users\RAYMUNDO\Documents\GitHub\BatallaNaval_ColocarNaves\BatallaNaval\comApplication\src\main\java\application\usecases\ConfirmarTableroUseCase.java
+C:\Users\RAYMUNDO\Documents\GitHub\BatallaNaval_ColocarNaves\BatallaNaval\comApplication\src\main\java\application\usecases\IniciarPartidaUseCase.java
+C:\Users\RAYMUNDO\Documents\GitHub\BatallaNaval_ColocarNaves\BatallaNaval\comApplication\src\main\java\application\usecases\RealizarDisparoUseCase.java
+C:\Users\RAYMUNDO\Documents\GitHub\BatallaNaval_ColocarNaves\BatallaNaval\comApplication\src\main\java\application\usecases\RendirseUseCase.java
+C:\Users\RAYMUNDO\Documents\GitHub\BatallaNaval_ColocarNaves\BatallaNaval\comApplication\src\main\java\application\usecases\RetirarNaveUseCase.java

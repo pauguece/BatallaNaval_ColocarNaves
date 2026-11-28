@@ -1,6 +1,7 @@
 ui\PantallaColocarNaves$3.class
 ui\PantallaColocarNaves$DibujoNave.class
 ui\PantallaColocarNaves$4.class
+ui\ColorJugador.class
 ui\PantallaColocarNaves$TarjetaNave$1.class
 ui\PantallaColocarNaves$CeldaTablero$1.class
 ui\PantallaColocarNaves$CeldaTablero.class

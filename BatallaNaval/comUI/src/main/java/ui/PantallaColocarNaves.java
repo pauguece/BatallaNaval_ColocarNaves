@@ -56,11 +56,12 @@ public class PantallaColocarNaves extends JFrame {
     private final IControlJuego control;
     private Integer naveSeleccionada;
     private Orientacion orientacionSeleccionada = Orientacion.VERTICAL;
-    private Integer naveEnProceso;      
+    private Integer naveEnProceso;
 
     private final IEventSubscriber subscriber;
     private final JugadorDTO jugadorLocal;
     private final boolean iniciaConTurno;
+    private final Color colorNaves;
     private List<NaveDTO> flota = new ArrayList<>();
     private boolean tableroConfirmado = false;
     private boolean activa = true;
@@ -102,6 +103,7 @@ public class PantallaColocarNaves extends JFrame {
         this.control = control;
         this.subscriber = subscriber;
         this.jugadorLocal = control.getJugadorLocalDTO();
+        this.colorNaves = ColorJugador.aColor(jugadorLocal.color());
         this.iniciaConTurno = iniciaConTurno;
 
         initUI();
@@ -238,7 +240,9 @@ public class PantallaColocarNaves extends JFrame {
         pnlTablero.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseExited(MouseEvent e) {
-                if (!arrastrando) limpiarPreview();
+                if (!arrastrando) {
+                    limpiarPreview();
+                }
             }
         });
 
@@ -319,28 +323,38 @@ public class PantallaColocarNaves extends JFrame {
     }
 
     public void update(ColocacionActualizadaEvent evento) {
-        if (!activa) return;
+        if (!activa) {
+            return;
+        }
         boolean esMio = jugadorLocal.id().equals(evento.idJugador());
 
         switch (evento.resultado()) {
             case COLOCADA -> {
-                if (!esMio) return;
+                if (!esMio) {
+                    return;
+                }
                 naveSeleccionada = null;
                 repintarTablero(evento.flota());
                 mostrarEstado("Nave colocada. Haz clic sobre una nave del tablero para retirarla.");
             }
             case POSICION_INVALIDA -> {
-                if (!esMio) return;
+                if (!esMio) {
+                    return;
+                }
                 marcarPosicionInvalida(evento.fila(), evento.columna());
                 regresarNaveASeccion(evento.idNave());
             }
             case RETIRADA -> {
-                if (!esMio) return;
+                if (!esMio) {
+                    return;
+                }
                 repintarTablero(evento.flota());
                 regresarNaveASeccion(evento.idNave());
             }
             case FLOTA_INCOMPLETA -> {
-                if (!esMio) return;
+                if (!esMio) {
+                    return;
+                }
                 mostrarAviso("Debes colocar todas tus naves");
             }
             case TABLERO_CONFIRMADO -> {
@@ -353,13 +367,16 @@ public class PantallaColocarNaves extends JFrame {
                     mostrarEstado("Tu rival ya confirmó su tablero.");
                 }
             }
-            case PARTIDA_INICIADA -> abrirPantallaDisparar();
+            case PARTIDA_INICIADA ->
+                abrirPantallaDisparar();
         }
     }
 
     //  Acciones del jugador 
     public void onRotarNave() {
-        if (tableroConfirmado) return;
+        if (tableroConfirmado) {
+            return;
+        }
         orientacionSeleccionada = (orientacionSeleccionada == Orientacion.VERTICAL)
                 ? Orientacion.HORIZONTAL
                 : Orientacion.VERTICAL;
@@ -372,14 +389,18 @@ public class PantallaColocarNaves extends JFrame {
     }
 
     public void onSoltarNave(int idNave, int fila, int col) {
-        if (tableroConfirmado) return;
+        if (tableroConfirmado) {
+            return;
+        }
         limpiarPreview();
         naveEnProceso = idNave;
         control.colocarNave(idNave, fila, col, orientacionSeleccionada);
     }
 
     public void onClicCasilla(int fila, int col) {
-        if (tableroConfirmado) return;
+        if (tableroConfirmado) {
+            return;
+        }
 
         if (naveSeleccionada != null) {
             onSoltarNave(naveSeleccionada, fila, col);
@@ -424,7 +445,9 @@ public class PantallaColocarNaves extends JFrame {
     }
 
     public void onConfirmarTablero() {
-        if (tableroConfirmado) return;
+        if (tableroConfirmado) {
+            return;
+        }
         mostrarFormularioConfirmacion();
     }
 
@@ -474,14 +497,18 @@ public class PantallaColocarNaves extends JFrame {
 
         casillasInvalidas.clear();
         for (Point p : casillasDe(fila, col, tipo, orientacionSeleccionada)) {
-            if (enRango(p.x, p.y)) casillasInvalidas.add(p);
+            if (enRango(p.x, p.y)) {
+                casillasInvalidas.add(p);
+            }
         }
         if (casillasInvalidas.isEmpty() && enRango(fila, col)) {
             casillasInvalidas.add(new Point(fila, col));
         }
         pnlTablero.repaint();
 
-        if (timerInvalida != null) timerInvalida.stop();
+        if (timerInvalida != null) {
+            timerInvalida.stop();
+        }
         timerInvalida = new Timer(900, e -> {
             casillasInvalidas.clear();
             pnlTablero.repaint();
@@ -495,7 +522,9 @@ public class PantallaColocarNaves extends JFrame {
     public void regresarNaveASeccion(Integer idNave) {
         if (idNave != null) {
             TarjetaNave t = tarjetas.get(idNave);
-            if (t != null) t.setColocada(false);
+            if (t != null) {
+                t.setColocada(false);
+            }
         }
         naveSeleccionada = null;
         actualizarSeleccionVisual();
@@ -520,7 +549,9 @@ public class PantallaColocarNaves extends JFrame {
     }
 
     public void abrirPantallaDisparar() {
-        if (!activa) return;
+        if (!activa) {
+            return;
+        }
         activa = false;
         dispose();
         PantallaDisparar pantalla = new PantallaDisparar(control, subscriber, iniciaConTurno);
@@ -530,9 +561,13 @@ public class PantallaColocarNaves extends JFrame {
 
     //  Auxiliares de vista
     private void seleccionarNave(int idNave) {
-        if (tableroConfirmado) return;
+        if (tableroConfirmado) {
+            return;
+        }
         TarjetaNave t = tarjetas.get(idNave);
-        if (t == null || t.isColocada()) return;
+        if (t == null || t.isColocada()) {
+            return;
+        }
         naveSeleccionada = idNave;
         actualizarSeleccionVisual();
         mostrarEstado("Selecciona la casilla de inicio para el " + nombreNave(t.tipo) + ".");
@@ -558,7 +593,9 @@ public class PantallaColocarNaves extends JFrame {
         btnConfirmar.setText("Tablero confirmado");
         btnConfirmar.setColorFondo(COLOR_GRIS);
         btnConfirmar.setEnabled(false);
-        for (TarjetaNave t : tarjetas.values()) t.setCursor(Cursor.getDefaultCursor());
+        for (TarjetaNave t : tarjetas.values()) {
+            t.setCursor(Cursor.getDefaultCursor());
+        }
     }
 
     private void mostrarPreview(int fila, int col) {
@@ -577,7 +614,9 @@ public class PantallaColocarNaves extends JFrame {
                 previewValida = false;
             } else {
                 casillasPreview.add(p);
-                if (buscarNaveEn(p.x, p.y) != null) previewValida = false;
+                if (buscarNaveEn(p.x, p.y) != null) {
+                    previewValida = false;
+                }
             }
         }
         pnlTablero.repaint();
@@ -594,23 +633,30 @@ public class PantallaColocarNaves extends JFrame {
     private CeldaTablero celdaEnPantalla(Point enPantalla) {
         Point p = new Point(enPantalla);
         SwingUtilities.convertPointFromScreen(p, pnlTablero);
-        if (!pnlTablero.contains(p)) return null;
+        if (!pnlTablero.contains(p)) {
+            return null;
+        }
         Component c = pnlTablero.getComponentAt(p);
         return (c instanceof CeldaTablero celda) ? celda : null;
     }
 
     private void pintarNavesColocadas(Graphics2D g2) {
         for (NaveDTO n : flota) {
-            if (!n.colocada()) continue;
+            if (!n.colocada()) {
+                continue;
+            }
             int tam = n.tipo().getTamano();
             boolean horizontal = n.orientacion() == Orientacion.HORIZONTAL;
             int fFin = horizontal ? n.filaInicio() : n.filaInicio() + tam - 1;
             int cFin = horizontal ? n.colInicio() + tam - 1 : n.colInicio();
-            if (!enRango(n.filaInicio(), n.colInicio()) || !enRango(fFin, cFin)) continue;
+            if (!enRango(n.filaInicio(), n.colInicio()) || !enRango(fFin, cFin)) {
+                continue;
+            }
 
             Rectangle r = celdas[n.filaInicio()][n.colInicio()].getBounds()
                     .union(celdas[fFin][cFin].getBounds());
-            DibujoNave.pintar(g2, n.tipo(), new Rectangle2D.Double(r.x + 2, r.y + 2, r.width - 4, r.height - 4), horizontal);
+            DibujoNave.pintar(g2, n.tipo(), new Rectangle2D.Double(r.x + 2, r.y + 2, r.width - 4, r.height - 4), horizontal, colorNaves);
+
         }
         g2.dispose();
     }
@@ -641,10 +687,14 @@ public class PantallaColocarNaves extends JFrame {
 
     private static String nombreNave(TipoNave tipo) {
         return switch (tipo) {
-            case PORTAAVION -> "portaaviones";
-            case CRUCERO -> "crucero";
-            case SUBMARINO -> "submarino";
-            case BARCO -> "barco";
+            case PORTAAVION ->
+                "portaaviones";
+            case CRUCERO ->
+                "crucero";
+            case SUBMARINO ->
+                "submarino";
+            case BARCO ->
+                "barco";
         };
     }
 
@@ -657,6 +707,7 @@ public class PantallaColocarNaves extends JFrame {
 
     // Componentes internos
     private class TarjetaNave extends JComponent {
+
         final int idNave;
         final TipoNave tipo;
         private boolean colocada = false;
@@ -673,25 +724,34 @@ public class PantallaColocarNaves extends JFrame {
             MouseAdapter ma = new MouseAdapter() {
                 @Override
                 public void mousePressed(MouseEvent e) {
-                    if (colocada || tableroConfirmado) return;
+                    if (colocada || tableroConfirmado) {
+                        return;
+                    }
                     seleccionarNave(idNave);
                 }
 
                 @Override
                 public void mouseDragged(MouseEvent e) {
-                    if (colocada || tableroConfirmado || naveSeleccionada == null) return;
+                    if (colocada || tableroConfirmado || naveSeleccionada == null) {
+                        return;
+                    }
                     arrastrando = true;
                     puntoArrastre = SwingUtilities.convertPoint(TarjetaNave.this, e.getPoint(), capaArrastre);
                     capaArrastre.repaint();
 
                     CeldaTablero celda = celdaEnPantalla(e.getLocationOnScreen());
-                    if (celda != null) mostrarPreview(celda.fila, celda.col);
-                    else limpiarPreview();
+                    if (celda != null) {
+                        mostrarPreview(celda.fila, celda.col);
+                    } else {
+                        limpiarPreview();
+                    }
                 }
 
                 @Override
                 public void mouseReleased(MouseEvent e) {
-                    if (!arrastrando) return;
+                    if (!arrastrando) {
+                        return;
+                    }
                     arrastrando = false;
                     capaArrastre.repaint();
                     CeldaTablero celda = celdaEnPantalla(e.getLocationOnScreen());
@@ -706,7 +766,9 @@ public class PantallaColocarNaves extends JFrame {
             addMouseMotionListener(ma);
         }
 
-        boolean isColocada() { return colocada; }
+        boolean isColocada() {
+            return colocada;
+        }
 
         void setColocada(boolean colocada) {
             this.colocada = colocada;
@@ -738,14 +800,18 @@ public class PantallaColocarNaves extends JFrame {
                 g2.setColor(seleccionada ? COLOR_AMARILLO : new Color(190, 198, 208));
                 g2.setStroke(new BasicStroke(seleccionada ? 2.5f : 1f));
                 g2.draw(fondo);
-                DibujoNave.pintar(g2, tipo, new Rectangle2D.Double(6, 6, w - 12, h - 12), true);
+                DibujoNave.pintar(g2, tipo, new Rectangle2D.Double(6, 6, w - 12, h - 12), true, colorNaves);
+
             }
             g2.dispose();
         }
     }
 
-    /** Casilla del tablero propio. */
+    /**
+     * Casilla del tablero propio.
+     */
     private class CeldaTablero extends JComponent {
+
         final int fila;
         final int col;
 
@@ -756,7 +822,9 @@ public class PantallaColocarNaves extends JFrame {
             addMouseListener(new MouseAdapter() {
                 @Override
                 public void mouseEntered(MouseEvent e) {
-                    if (!arrastrando) mostrarPreview(fila, col);
+                    if (!arrastrando) {
+                        mostrarPreview(fila, col);
+                    }
                 }
 
                 @Override
@@ -787,8 +855,11 @@ public class PantallaColocarNaves extends JFrame {
         }
     }
 
-    /** Glass pane que dibuja la nave mientras se arrastra. */
+    /**
+     * Glass pane que dibuja la nave mientras se arrastra.
+     */
     private class CapaArrastre extends JComponent {
+
         CapaArrastre() {
             setOpaque(false);
         }
@@ -800,9 +871,13 @@ public class PantallaColocarNaves extends JFrame {
 
         @Override
         protected void paintComponent(Graphics g) {
-            if (!arrastrando || puntoArrastre == null || naveSeleccionada == null) return;
+            if (!arrastrando || puntoArrastre == null || naveSeleccionada == null) {
+                return;
+            }
             TarjetaNave t = tarjetas.get(naveSeleccionada);
-            if (t == null) return;
+            if (t == null) {
+                return;
+            }
             boolean horizontal = orientacionSeleccionada == Orientacion.HORIZONTAL;
             double largo = TAM_CELDA * t.tipo.getTamano() - 4;
             double ancho = TAM_CELDA - 4;
@@ -813,12 +888,13 @@ public class PantallaColocarNaves extends JFrame {
                     : new Rectangle2D.Double(x, y, ancho, largo);
             Graphics2D g2 = suavizar(g);
             g2.setComposite(java.awt.AlphaComposite.getInstance(java.awt.AlphaComposite.SRC_OVER, 0.75f));
-            DibujoNave.pintar(g2, t.tipo, r, horizontal);
+            DibujoNave.pintar(g2, t.tipo, r, horizontal, colorNaves);
             g2.dispose();
         }
     }
 
     private static class BotonRedondeado extends JButton {
+
         private Color colorFondo;
         private final int radio;
 
@@ -849,10 +925,36 @@ public class PantallaColocarNaves extends JFrame {
         }
     }
 
+    /**
+     * Dibuja la silueta de cada tipo de nave (sin imágenes externas). Proa
+     * hacia la derecha / abajo. Si se recibe un color de jugador, el casco usa
+     * ese color y los detalles tonos más claros u oscuros; si es {@code null},
+     * se usan los colores del storyboard.
+     */
     private static final class DibujoNave {
-        private DibujoNave() {}
 
-        static void pintar(Graphics2D g0, TipoNave tipo, Rectangle2D r, boolean horizontal) {
+        private DibujoNave() {
+        }
+
+        /**
+         * Devuelve el color del storyboard, o el del jugador aclarado (factor >
+         * 1) u oscurecido (factor < 1).
+         */
+        private static Color tono(Color base, Color storyboard, double factor) {
+            if (base == null) {
+                return storyboard;
+            }
+            if (factor >= 1) {
+                double t = Math.min(1, factor - 1);
+                return new Color(
+                        (int) (base.getRed() + (255 - base.getRed()) * t),
+                        (int) (base.getGreen() + (255 - base.getGreen()) * t),
+                        (int) (base.getBlue() + (255 - base.getBlue()) * t));
+            }
+            return new Color((int) (base.getRed() * factor), (int) (base.getGreen() * factor), (int) (base.getBlue() * factor));
+        }
+
+        static void pintar(Graphics2D g0, TipoNave tipo, Rectangle2D r, boolean horizontal, Color colorJugador) {
             Graphics2D g = (Graphics2D) g0.create();
             g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
             double x = r.getX(), y = r.getY(), L = r.getWidth(), H = r.getHeight();
@@ -861,14 +963,20 @@ public class PantallaColocarNaves extends JFrame {
                 g.rotate(Math.PI / 2);
                 x = 0;
                 y = 0;
-                double t = L; L = H; H = t;
+                double t = L;
+                L = H;
+                H = t;
             }
 
             switch (tipo) {
-                case SUBMARINO -> pintarSubmarino(g, x, y, L, H);
-                case PORTAAVION -> pintarPortaaviones(g, x, y, L, H);
-                case CRUCERO -> pintarCrucero(g, x, y, L, H);
-                case BARCO -> pintarBarco(g, x, y, L, H);
+                case SUBMARINO ->
+                    pintarSubmarino(g, x, y, L, H, colorJugador);
+                case PORTAAVION ->
+                    pintarPortaaviones(g, x, y, L, H, colorJugador);
+                case CRUCERO ->
+                    pintarCrucero(g, x, y, L, H, colorJugador);
+                case BARCO ->
+                    pintarBarco(g, x, y, L, H, colorJugador);
             }
             g.dispose();
         }
@@ -885,26 +993,26 @@ public class PantallaColocarNaves extends JFrame {
             return p;
         }
 
-        private static void pintarPortaaviones(Graphics2D g, double x, double y, double L, double H) {
-            g.setColor(new Color(70, 80, 92));
+        private static void pintarPortaaviones(Graphics2D g, double x, double y, double L, double H, Color base) {
+            g.setColor(tono(base, new Color(70, 80, 92), 1.0));
             g.fill(casco(x, y, L, H, 0.42, 0.85));
-            g.setColor(new Color(52, 58, 66)); // cubierta de vuelo
+            g.setColor(tono(base, new Color(52, 58, 66), 0.7)); // cubierta de vuelo
             g.fill(new Rectangle2D.Double(x + L * 0.02, y + H * 0.34, L * 0.94, H * 0.12));
             g.setColor(new Color(230, 230, 230));
             g.setStroke(new BasicStroke(1f, BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER, 1f, new float[]{4f, 3f}, 0f));
             g.draw(new java.awt.geom.Line2D.Double(x + L * 0.06, y + H * 0.40, x + L * 0.90, y + H * 0.40));
-            g.setColor(new Color(95, 105, 118)); // isla
+            g.setColor(tono(base, new Color(95, 105, 118), 1.25)); // isla
             g.fill(new Rectangle2D.Double(x + L * 0.62, y + H * 0.12, L * 0.10, H * 0.24));
             g.fill(new Rectangle2D.Double(x + L * 0.655, y + H * 0.02, L * 0.025, H * 0.12));
         }
 
-        private static void pintarCrucero(Graphics2D g, double x, double y, double L, double H) {
-            g.setColor(new Color(100, 112, 126));
+        private static void pintarCrucero(Graphics2D g, double x, double y, double L, double H, Color base) {
+            g.setColor(tono(base, new Color(100, 112, 126), 1.0));
             g.fill(casco(x, y, L, H, 0.48, 0.86));
-            g.setColor(new Color(130, 140, 152));
+            g.setColor(tono(base, new Color(130, 140, 152), 1.3));
             g.fill(new Rectangle2D.Double(x + L * 0.30, y + H * 0.28, L * 0.32, H * 0.22));
             g.fill(new Rectangle2D.Double(x + L * 0.38, y + H * 0.12, L * 0.14, H * 0.18));
-            g.setColor(new Color(80, 90, 102)); // torretas
+            g.setColor(tono(base, new Color(80, 90, 102), 0.65)); // torretas
             g.fill(new java.awt.geom.Ellipse2D.Double(x + L * 0.14, y + H * 0.34, L * 0.09, H * 0.16));
             g.fill(new java.awt.geom.Ellipse2D.Double(x + L * 0.70, y + H * 0.34, L * 0.09, H * 0.16));
             g.setStroke(new BasicStroke((float) Math.max(1.5, H * 0.05)));
@@ -912,23 +1020,23 @@ public class PantallaColocarNaves extends JFrame {
             g.draw(new java.awt.geom.Line2D.Double(x + L * 0.14, y + H * 0.40, x + L * 0.05, y + H * 0.36));
         }
 
-        private static void pintarSubmarino(Graphics2D g, double x, double y, double L, double H) {
-            g.setColor(new Color(35, 90, 110));
+        private static void pintarSubmarino(Graphics2D g, double x, double y, double L, double H, Color base) {
+            g.setColor(tono(base, new Color(35, 90, 110), 1.0));
             g.fill(new RoundRectangle2D.Double(x + L * 0.02, y + H * 0.40, L * 0.96, H * 0.42, H * 0.42, H * 0.42));
             g.setColor(new Color(200, 50, 50)); // franja roja
             g.fill(new Rectangle2D.Double(x + L * 0.10, y + H * 0.62, L * 0.80, H * 0.07));
-            g.setColor(new Color(28, 72, 90)); // vela
+            g.setColor(tono(base, new Color(28, 72, 90), 0.7)); // vela
             g.fill(new RoundRectangle2D.Double(x + L * 0.40, y + H * 0.18, L * 0.16, H * 0.26, 6, 6));
-            g.setColor(new Color(60, 120, 140));
+            g.setColor(tono(base, new Color(60, 120, 140), 1.3));
             g.fill(new Rectangle2D.Double(x + L * 0.10, y + H * 0.46, L * 0.25, H * 0.05));
         }
 
-        private static void pintarBarco(Graphics2D g, double x, double y, double L, double H) {
-            g.setColor(new Color(215, 220, 228));
+        private static void pintarBarco(Graphics2D g, double x, double y, double L, double H, Color base) {
+            g.setColor(tono(base, new Color(215, 220, 228), 1.0));
             g.fill(casco(x, y, L, H, 0.48, 0.84));
             g.setColor(new Color(200, 60, 60)); // línea de flotación
             g.fill(new Rectangle2D.Double(x + L * 0.08, y + H * 0.74, L * 0.82, H * 0.07));
-            g.setColor(new Color(110, 125, 145)); // cabina
+            g.setColor(tono(base, new Color(110, 125, 145), 0.65)); // cabina
             g.fill(new RoundRectangle2D.Double(x + L * 0.25, y + H * 0.22, L * 0.40, H * 0.28, 5, 5));
             g.setColor(new Color(180, 215, 240));
             g.fill(new Rectangle2D.Double(x + L * 0.30, y + H * 0.28, L * 0.30, H * 0.08));
